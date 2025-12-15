@@ -1,52 +1,102 @@
 #include "Dictionary.h"
 #include <iostream>
+#include <iomanip>
 
-//! \brief Добавляет пару "ключ-значение" в словарь
-//! \param key Ключ
-//! \param value Значение
-template<typename HashTableType>
-void Dictionary<HashTableType>::Add(const std::string& key, const std::string& value) {
-    bool inserted = hashTable.Insert(key, value);
-    if (inserted) {
-        std::cout << ">>> ДОБАВЛЕНО: {" << key << ":" << value << "}" << std::endl;
-    }
-    else {
-        std::cout << ">>> ОШИБКА: ключ '" << key << "' уже существует!" << std::endl;
-    }
+/// <summary>
+/// Конструктор по умолчанию
+/// </summary>
+Dictionary::Dictionary()
+{
+    _hashTable = new HashTable();
 }
 
-//! \brief Удаляет пару "ключ-значение" по ключу
-//! \param key Ключ
-template<typename HashTableType>
-void Dictionary<HashTableType>::Remove(const std::string& key) {
-    if (hashTable.Remove(key)) {
-        std::cout << ">>> УДАЛЕНО: ключ '" << key << "'" << std::endl;
-    }
-    else {
-        std::cout << ">>> НЕ НАЙДЕНО: ключ '" << key << "'" << std::endl;
-    }
+/// <summary>
+/// Деструктор
+/// </summary>
+Dictionary::~Dictionary()
+{
+    delete _hashTable;
 }
 
-//! \brief Ищет значение по ключу в словаре
-//! \param key Ключ
-template<typename HashTableType>
-void Dictionary<HashTableType>::Find(const std::string& key) {
-    std::string value = hashTable.Search(key);
-    if (!value.empty()) {
-        std::cout << ">>> НАЙДЕНО: {" << key << ":" << value << "}" << std::endl;
+/// <summary>
+/// Установить значение по ключу
+/// </summary>
+/// <param name="key">Ключ</param>
+/// <param name="value">Значение</param>
+/// <returns>true если успешно, false если ключ уже существует</returns>
+bool Dictionary::SetValue(const std::string& key, const std::string& value)
+{
+    std::string temp;
+    if (_hashTable->Find(key, temp))
+    {
+        return false;
     }
-    else {
-        std::cout << ">>> НЕ НАЙДЕНО: ключ '" << key << "'" << std::endl;
-    }
+    return _hashTable->Insert(key, value);
 }
 
-//! \brief Выводит состояние словаря и хеш-таблицы
-template<typename HashTableType>
-void Dictionary<HashTableType>::Display() const {
-    std::cout << "=== СЛОВАРЬ ===" << std::endl;
-    hashTable.Display();
+/// <summary>
+/// Получить значение по ключу
+/// </summary>
+/// <param name="key">Ключ</param>
+/// <param name="value">Ссылка для сохранения значения</param>
+/// <returns>true если ключ найден, false в противном случае</returns>
+bool Dictionary::GetValue(const std::string& key, std::string& value) const
+{
+    return _hashTable->Find(key, value);
 }
 
+/// <summary>
+/// Удалить пару "ключ-значение"
+/// </summary>
+/// <param name="key">Ключ для удаления</param>
+/// <returns>true если удаление успешно, false если ключ не найден</returns>
+bool Dictionary::RemoveKeyValue(const std::string& key)
+{
+    return _hashTable->Remove(key);
+}
 
-template class Dictionary<ChainingHashTable>;
-template class Dictionary<OpenAddressingHashTable>;
+/// <summary>
+/// Проверить наличие ключа в словаре
+/// </summary>
+/// <param name="key">Ключ для проверки</param>
+/// <returns>true если ключ существует, false в противном случае</returns>
+bool Dictionary::HasKey(const std::string& key) const
+{
+    std::string temp;
+    return _hashTable->Find(key, temp);
+}
+
+/// <summary>
+/// Получить количество элементов в словаре
+/// </summary>
+/// <returns>Количество элементов</returns>
+int Dictionary::GetSize() const
+{
+    return _hashTable->GetSize();
+}
+
+/// <summary>
+/// Очистить словарь
+/// </summary>
+void Dictionary::Clear()
+{
+    _hashTable->Clear();
+}
+
+/// <summary>
+/// Получить указатель на внутреннюю хеш-таблицу
+/// </summary>
+/// <returns>Константный указатель на хеш-таблицу</returns>
+const HashTable* Dictionary::GetHashTable() const
+{
+    return _hashTable;
+}
+
+/// <summary>
+/// Получить все пары ключ-значение из словаря
+/// </summary>
+/// <param name="pairs">Вектор для сохранения пар</param>
+void Dictionary::GetAllPairs(std::vector<std::pair<std::string, std::string>>& pairs) const
+{
+    _hashTable->GetAllPairs(pairs);
+}
